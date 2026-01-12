@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Загрузка изображений с Picsum</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+        
+        .form-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        .btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: 600;
+            display: block;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #fdf2f2;
+            border-radius: 6px;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        .images-container {
+            margin-top: 30px;
+        }
+        
+        .images-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .images-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .image-card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .image-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .image-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .image-info {
+            padding: 15px;
+        }
+        
+        .image-author {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .image-id {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 30px;
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            display: none;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .last-saved {
+            background-color: #e8f4fc;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #3498db;
+        }
+        
+        .instructions {
+            background-color: #f9f9f9;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 0 6px 6px 0;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 5px;
+        }
+        
+        .status-message {
+            text-align: center;
+            padding: 20px;
+            font-size: 1.1rem;
+            color: #7f8c8d;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+            
+            .images-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Загрузка изображений с Picsum</h1>
+            <p class="subtitle">Введите параметры для загрузки случайных изображений</p>
+        </header>
+        
+        <div class="instructions">
+            <h3>Инструкция:</h3>
+            <ul>
+                <li>Введите номер страницы от 1 до 10</li>
+                <li>Введите лимит (количество изображений) от 1 до 10</li>
+                <li>Нажмите кнопку "Запрос" для загрузки изображений</li>
+                <li>При перезагрузке страницы будут показаны последние загруженные изображения</li>
+            </ul>
+        </div>
+        
+        <div class="form-container">
+            <div class="input-group">
+                <label for="page">Номер страницы</label>
+                <input type="number" id="page" placeholder="Введите число от 1 до 10">
+            </div>
+            
+            <div class="input-group">
+                <label for="limit">Лимит</label>
+                <input type="number" id="limit" placeholder="Введите число от 1 до 10">
+            </div>
+            
+            <button id="request-btn" class="btn">Запрос</button>
+            
+            <div id="error-message" class="error-message"></div>
+        </div>
+        
+        <div id="loading" class="loading">
+            <p>Загружаем изображения...</p>
+        </div>
+        
+        <div class="images-container">
+            <div class="images-title">
+                <h2>Загруженные изображения</h2>
+                <div id="last-saved" class="last-saved"></div>
+            </div>
+            
+            <div id="images-grid" class="images-grid">
+            </div>
+            
+            <div id="status-message" class="status-message">
+                Введите параметры и нажмите "Запрос" для загрузки изображений
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Элементы DOM
+            const pageInput = document.getElementById('page');
+            const limitInput = document.getElementById('limit');
+            const requestBtn = document.getElementById('request-btn');
+            const errorMessage = document.getElementById('error-message');
+            const loadingElement = document.getElementById('loading');
+            const imagesGrid = document.getElementById('images-grid');
+            const statusMessage = document.getElementById('status-message');
+            const lastSavedElement = document.getElementById('last-saved');
+            
+            // Константы
+            const MIN_VALUE = 1;
+            const MAX_VALUE = 10;
+            const STORAGE_KEY = 'lastImagesData';
+            
+            // Загружаем последние сохраненные изображения при загрузке страницы
+            loadLastImages();
+            
+            // Обработчик клика по кнопке
+            requestBtn.addEventListener('click', async function() {
+                // Скрываем предыдущие сообщения об ошибках
+                hideError();
+                
+                // Получаем значения из полей ввода
+                const pageValue = pageInput.value.trim();
+                const limitValue = limitInput.value.trim();
+                
+                // Проверяем валидность введенных значений
+                const pageValidation = validateInput(pageValue, 'page');
+                const limitValidation = validateInput(limitValue, 'limit');
+                
+                // Если есть ошибки - показываем их
+                if (!pageValidation.isValid || !limitValidation.isValid) {
+                    showError(pageValidation, limitValidation);
+                    return;
+                }
+                
+                // Если все значения валидны - делаем запрос
+                try {
+                    showLoading();
+                    clearImages();
+                    
+                    const url = `https://picsum.photos/v2/list?page=${pageValue}&limit=${limitValue}`;
+                    const response = await fetch(url);
+                    
+                    if (!response.ok) {
+                        throw new Error(`Ошибка HTTP: ${response.status}`);
+                    }
+                    
+                    const images = await response.json();
+                    
+                    // Сохраняем данные в localStorage
+                    saveImagesToStorage(images, pageValue, limitValue);
+                    
+                    // Отображаем изображения
+                    displayImages(images);
+                    
+                } catch (error) {
+                    console.error('Ошибка при загрузке изображений:', error);
+                    showRequestError();
+                } finally {
+                    hideLoading();
+                }
+            });
+            
+            // Функция валидации ввода
+            function validateInput(value, inputType) {
+                // Проверяем, является ли значение числом
+                if (value === '') {
+                    return {
+                        isValid: false,
+                        message: `${inputType === 'page' ? 'Номер страницы' : 'Лимит'} не является числом`
+                    };
+                }
+                
+                const numValue = Number(value);
+                
+                if (isNaN(numValue)) {
+                    return {
+                        isValid: false,
+                        message: `${inputType === 'page' ? 'Номер страницы' : 'Лимит'} не является числом`
+                    };
+                }
+                
+                // Проверяем, попадает ли число в диапазон
+                if (numValue < MIN_VALUE || numValue > MAX_VALUE) {
+                    return {
+                        isValid: false,
+                        message: `${inputType === 'page' ? 'Номер страницы' : 'Лимит'} вне диапазона от ${MIN_VALUE} до ${MAX_VALUE}`
+                    };
+                }
+                
+                return {
+                    isValid: true,
+                    message: ''
+                };
+            }
+            
+            // Функция отображения ошибки
+            function showError(pageValidation, limitValidation) {
+                let errorText = '';
+                
+                if (!pageValidation.isValid && !limitValidation.isValid) {
+                    errorText = 'Номер страницы и лимит вне диапазона от 1 до 10';
+                } else if (!pageValidation.isValid) {
+                    errorText = pageValidation.message;
+                } else {
+                    errorText = limitValidation.message;
+                }
+                
+                errorMessage.textContent = errorText;
+                errorMessage.classList.add('show');
+                
+                // Прокручиваем к ошибке
+                errorMessage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            
+            // Функция скрытия ошибки
+            function hideError() {
+                errorMessage.classList.remove('show');
+                errorMessage.textContent = '';
+            }
+            
+            // Функция показа индикатора загрузки
+            function showLoading() {
+                loadingElement.classList.add('show');
+                statusMessage.style.display = 'none';
+            }
+            
+            // Функция скрытия индикатора загрузки
+            function hideLoading() {
+                loadingElement.classList.remove('show');
+            }
+            
+            // Функция отображения ошибки запроса
+            function showRequestError() {
+                statusMessage.textContent = 'Произошла ошибка при загрузке изображений. Попробуйте снова.';
+                statusMessage.style.display = 'block';
+            }
+            
+            // Функция отображения изображений
+            function displayImages(images) {
+                // Очищаем сетку изображений
+                imagesGrid.innerHTML = '';
+                
+                if (images.length === 0) {
+                    statusMessage.textContent = 'По вашему запросу изображений не найдено';
+                    statusMessage.style.display = 'block';
+                    return;
+                }
+                
+                // Скрываем сообщение о статусе
+                statusMessage.style.display = 'none';
+                
+                // Создаем карточки для каждого изображения
+                images.forEach(image => {
+                    const imageCard = document.createElement('div');
+                    imageCard.className = 'image-card';
+                    
+                    imageCard.innerHTML = `
+                        <img src="${image.download_url}" alt="Изображение от ${image.author}">
+                        <div class="image-info">
+                            <div class="image-author">Автор: ${image.author}</div>
+                            <div class="image-id">ID: ${image.id}</div>
+                            <div class="image-id">Размер: ${image.width} × ${image.height}</div>
+                        </div>
+                    `;
+                    
+                    imagesGrid.appendChild(imageCard);
+                });
+            }
+            
+            // Функция сохранения изображений в localStorage
+            function saveImagesToStorage(images, page, limit) {
+                const dataToSave = {
+                    images: images,
+                    page: page,
+                    limit: limit,
+                    timestamp: new Date().toLocaleString('ru-RU')
+                };
+                
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+                
+                // Обновляем информацию о последнем сохранении
+                updateLastSavedInfo(page, limit);
+            }
+            
+            // Функция загрузки последних изображений из localStorage
+            function loadLastImages() {
+                const savedData = localStorage.getItem(STORAGE_KEY);
+                
+                if (savedData) {
+                    try {
+                        const data = JSON.parse(savedData);
+                        
+                        // Заполняем поля ввода сохраненными значениями
+                        pageInput.value = data.page;
+                        limitInput.value = data.limit;
+                        
+                        // Отображаем сохраненные изображения
+                        displayImages(data.images);
+                        
+                        // Обновляем информацию о последнем сохранении
+                        updateLastSavedInfo(data.page, data.limit, data.timestamp);
+                        
+                    } catch (error) {
+                        console.error('Ошибка при загрузке данных из localStorage:', error);
+                    }
+                }
+            }
+            
+            // Функция обновления информации о последнем сохранении
+            function updateLastSavedInfo(page, limit, timestamp = null) {
+                const timeText = timestamp || new Date().toLocaleString('ru-RU');
+                lastSavedElement.textContent = `Загружено: стр. ${page}, лимит: ${limit} (${timeText})`;
+            }
+            
+            // Функция очистки изображений
+            function clearImages() {
+                imagesGrid.innerHTML = '';
+            }
+            
+            // Добавляем обработчики для клавиши Enter
+            pageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    requestBtn.click();
+                }
+            });
+            
+            limitInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    requestBtn.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
